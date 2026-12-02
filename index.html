@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>5-Gas Emissions Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday shop-class worksheet: clear, practical, built to be used at the vehicle
+   IDEA a service-bay test sheet clipped to a board next to a handheld analyzer
+   PICTURE live side-by-side gas bars and a lambda strip comparing the two vehicles
+   COLOUR white sheet, charcoal band, shop red for the Silverado, steel blue for the Aviator
+   TYPE Barlow Condensed (gauge lettering) + Barlow
+   LAYOUT title band with progress; one calm column of numbered sheets; stacks on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#16181b,#eceef1);--mut:light-dark(#5a6068,#a3a9b1);--line:light-dark(#d9dce0,#2c3137);--panel:light-dark(#f4f5f7,#1a1d21);--band:#1b1e22;--sv:#d0202b;--av:#2a72d6;--ok:light-dark(#18794e,#4cc38a);--warn:light-dark(#b4500a,#ffa057)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(34px,5vw,50px);text-wrap:balance}
+h2{font-size:30px}
+h3{font-size:22px}
+.wrap{max-width:1040px;margin:0 auto}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.top{background:var(--band);color:#f1f2f4}
+.top p{color:#c4c8ce;max-width:62ch;margin:10px 0 0}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-top:22px}
+.meta label{color:#c4c8ce}
+.top input{background:#262a2f;color:#fff;border-color:#3a4047}
+.prog{display:flex;gap:6px;flex-wrap:wrap;margin-top:22px}
+.prog a{flex:1 1 90px;color:#c4c8ce;text-decoration:none;font-size:14px}
+.prog a i{display:block;height:6px;border-radius:3px;background:#3a4047;margin-bottom:6px;overflow:hidden}
+.prog a i b{display:block;height:100%;background:#fff;width:0;transition:width .3s}
+nav.secnav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px)}
+nav.secnav a{flex:none;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;padding:8px 12px;border-radius:8px}
+nav.secnav a:hover,nav.secnav a:focus-visible{background:var(--panel)}
+section{border-bottom:1px solid var(--line)}
+.num{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--bg);font:700 18px "Barlow Condensed",sans-serif;margin-right:10px;vertical-align:4px}
+.lead{color:var(--mut);max-width:68ch;margin:8px 0 20px}
+label{display:block;font-size:14px;font-weight:600;color:var(--mut);margin-bottom:4px}
+input,select,textarea{font:16px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:9px 10px;width:100%;min-height:44px}
+textarea{min-height:96px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--av);outline-offset:1px}
+button{font:600 16px Barlow,sans-serif;min-height:44px;padding:8px 16px;border-radius:8px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}
+button:active{transform:translateY(1px)}
+.checks{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.checks label{display:flex;gap:12px;align-items:flex-start;color:var(--ink);font-weight:500;font-size:16px;background:var(--panel);border-radius:10px;padding:12px 14px;cursor:pointer;margin:0}
+.checks input{width:22px;height:22px;min-height:0;flex:none;margin-top:2px;accent-color:var(--ok)}
+.checks small{display:block;color:var(--mut);font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px}
+.veh{border:1.5px solid var(--line);border-radius:14px;overflow:hidden}
+.veh header{padding:14px 16px;color:#fff}
+.veh.sv header{background:var(--sv)}
+.veh.av header{background:var(--av)}
+.veh header small{display:block;opacity:.9;font-size:14px}
+.veh dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:0;padding:14px 16px;font-size:15px}
+.veh dt{color:var(--mut)}
+.veh dd{margin:0}
+.veh .f{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;padding:0 16px 16px}
+.pt{border:1.5px solid var(--line);border-left:6px solid var(--c);border-radius:12px;padding:16px;margin-bottom:16px}
+.pt h3 span{font:500 14px Barlow,sans-serif;color:var(--mut);margin-left:8px}
+.pt p{margin:4px 0 12px;color:var(--mut);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px}
+.grid label span{font-weight:400}
+.calc{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{background:var(--panel);border-radius:8px;padding:8px 12px;font-size:15px}
+.chip b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.chip.ok{color:var(--ok)}
+.chip.warn{color:var(--warn);font-weight:600}
+.steps{margin:0 0 20px;padding-left:22px;max-width:72ch}
+.steps li{margin-bottom:6px}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;padding:3px;gap:3px;flex-wrap:wrap}
+.seg button{background:transparent;color:var(--ink);border:0;min-height:38px;padding:6px 14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.cmp{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;margin-top:18px}
+.gas{display:grid;grid-template-columns:110px minmax(0,1fr) 92px;gap:4px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.gas .nm{grid-row:span 2;font-weight:600;line-height:1.2}
+.gas .nm small{display:block;color:var(--mut);font-weight:400;font-size:13px}
+.bar{height:16px;background:var(--panel);border-radius:4px;position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.bar.s i{background:var(--sv)}
+.bar.a i{background:var(--av)}
+.bar u{position:absolute;top:-3px;bottom:-3px;border-left:2px dashed var(--mut)}
+.val{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;font-size:15px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.lam{position:relative;height:120px;margin:16px 0 6px}
+.lam .track{position:absolute;left:0;right:0;top:56px;height:10px;background:var(--panel);border-radius:5px}
+.lam .good{position:absolute;top:50px;height:22px;background:color-mix(in srgb,var(--ok) 22%,transparent);border-radius:4px}
+.lam .tick{position:absolute;top:78px;font-size:13px;color:var(--mut);transform:translateX(-50%)}
+.lam .mk{position:absolute;transform:translateX(-50%);text-align:center;font-weight:700;font-size:14px;white-space:nowrap;transition:left .4s}
+.lam .mk::after{content:"";display:block;width:4px;height:30px;margin:2px auto 0;border-radius:2px;background:currentColor}
+.lam .mk.s{top:0;color:var(--sv)}
+.lam .mk.a{top:18px;color:var(--av)}
+.obs{background:var(--panel);border-radius:12px;padding:16px}
+.obs ul{margin:8px 0 0;padding-left:20px}
+.obs li{margin-bottom:6px}
+.empty{color:var(--mut);font-style:italic}
+.q{margin-bottom:18px}
+.q label{color:var(--ink);font-size:16px;font-weight:600}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+details{border:1.5px solid var(--line);border-radius:12px;padding:4px 16px;margin-bottom:12px}
+summary{cursor:pointer;font-weight:600;padding:10px 0;min-height:44px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.status{color:var(--mut);font-size:14px}
+.note{font-size:14px;color:var(--mut)}
+@media(max-width:760px){.cmp{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.gas{grid-template-columns:78px minmax(0,1fr) 78px}.val{font-size:14px}table{font-size:13px}th,td{padding:6px 4px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top band">
+  <div class="wrap">
+    <h1>5-gas emissions lab: 2008 Silverado 4.3L vs 2023 Aviator</h1>
+    <p>Use the hand-held 5-gas analyzer to measure HC, CO, CO₂, O₂ and NOx on two engines built 15 years apart, then explain why the numbers differ. Your work saves in this browser as you type.</p>
+    <div class="meta">
+      <div><label for="st-name">Student</label><input id="st-name" autocomplete="name"></div>
+      <div><label for="st-partner">Lab partner</label><input id="st-partner"></div>
+      <div><label for="st-date">Date</label><input id="st-date" type="date"></div>
+      <div><label for="st-amb">Shop temp (°F)</label><input id="st-amb" inputmode="decimal"></div>
+    </div>
+    <div class="prog" id="prog"></div>
+  </div>
+</header>
+<nav class="secnav" aria-label="Lab sections">
+  <a href="#safety">Safety</a><a href="#setup">Analyzer setup</a><a href="#vehicles">Vehicles</a><a href="#test-sv">Silverado test</a><a href="#test-av">Aviator test</a><a href="#compare">Compare</a><a href="#questions">Questions</a><a href="#instructor">Instructor</a>
+</nav>
+
+<section id="safety" class="band"><div class="wrap">
+  <h2><span class="num">1</span>Safety check</h2>
+  <p class="lead">Both vehicles run in the bay during this lab. Complete every item before starting either engine.</p>
+  <ul class="checks" id="safety-list"></ul>
+</div></section>
+
+<section id="setup" class="band"><div class="wrap">
+  <h2><span class="num">2</span>Analyzer setup</h2>
+  <p class="lead">Do this before the first vehicle, and zero again before the second. Follow the analyzer's on-screen prompts and the user manual where they differ from this sheet.</p>
+  <ul class="checks" id="setup-list"></ul>
+  <div class="grid" style="margin-top:16px;max-width:620px">
+    <div><label for="amb-o2">Fresh-air O₂ after zero <span>(%)</span></label><input id="amb-o2" inputmode="decimal"></div>
+    <div><label for="amb-hc">Fresh-air HC <span>(ppm)</span></label><input id="amb-hc" inputmode="decimal"></div>
+    <div><label for="amb-co">Fresh-air CO <span>(%)</span></label><input id="amb-co" inputmode="decimal"></div>
+  </div>
+  <p class="note">After a good zero in clean air, O₂ should read close to 20.9% and HC, CO, CO₂ and NOx near zero.</p>
+</div></section>
+
+<section id="vehicles" class="band"><div class="wrap">
+  <h2><span class="num">3</span>Vehicle information</h2>
+  <p class="lead">Fill in the boxes from the vehicle and from the Snap-on ZEUS. Confirm specifications in ShopKey Pro using each VIN.</p>
+  <div class="cards">
+    <article class="veh sv"><header><h3>2008 Chevrolet Silverado</h3><small>4.3L Vortec V6 (RPO LU3)</small></header>
+      <dl><dt>Layout</dt><dd>90° V6, pushrod (OHV), naturally aspirated</dd><dt>Compression</dt><dd>9.2:1</dd><dt>Fuel delivery</dt><dd>Central sequential port injection ("spider" injectors)</dd><dt>Exhaust</dt><dd>Single tailpipe</dd></dl>
+      <div class="f">
+        <div><label for="sv-vin">VIN</label><input id="sv-vin"></div>
+        <div><label for="sv-miles">Odometer</label><input id="sv-miles" inputmode="numeric"></div>
+        <div><label for="sv-ect">ECT when tested (°F)</label><input id="sv-ect" inputmode="decimal"></div>
+        <div><label for="sv-dtc">DTCs stored</label><input id="sv-dtc" placeholder="None"></div>
+        <div><label for="sv-cat">Catalyst monitor</label><select id="sv-cat"><option></option><option>Complete</option><option>Incomplete</option><option>Not supported</option></select></div>
+        <div><label for="sv-loop">Fuel loop status</label><select id="sv-loop"><option></option><option>Closed loop</option><option>Open loop</option></select></div>
+      </div>
+    </article>
+    <article class="veh av"><header><h3>2023 Lincoln Aviator</h3><small>3.0L twin-turbo V6</small></header>
+      <dl><dt>Layout</dt><dd>DOHC V6, twin turbochargers, auto stop-start</dd><dt>Compression</dt><dd>10.5:1</dd><dt>Fuel delivery</dt><dd>Gasoline direct injection</dd><dt>Exhaust</dt><dd>Two tailpipe outlets</dd></dl>
+      <div class="f">
+        <div><label for="av-vin">VIN</label><input id="av-vin"></div>
+        <div><label for="av-ver">Version</label><select id="av-ver"><option></option><option>Gas (400 hp)</option><option>Grand Touring plug-in hybrid</option></select></div>
+        <div><label for="av-miles">Odometer</label><input id="av-miles" inputmode="numeric"></div>
+        <div><label for="av-ect">ECT when tested (°F)</label><input id="av-ect" inputmode="decimal"></div>
+        <div><label for="av-dtc">DTCs stored</label><input id="av-dtc" placeholder="None"></div>
+        <div><label for="av-cat">Catalyst monitor</label><select id="av-cat"><option></option><option>Complete</option><option>Incomplete</option><option>Not supported</option></select></div>
+      </div>
+    </article>
+  </div>
+</div></section>
+
+<section id="test-sv" class="band"><div class="wrap">
+  <h2><span class="num">4</span>Silverado test</h2>
+  <ol class="steps">
+    <li>Warm the engine to full operating temperature (thermostat open, fan cycled). Confirm closed loop on the ZEUS.</li>
+    <li>Park, parking brake set, wheels chocked, A/C and accessories off.</li>
+    <li>Insert the probe as deep into the tailpipe as it will go and clip it so it can't fall out. Place the exhaust extraction hose over the tailpipe and probe.</li>
+    <li>Let readings stabilize (about 30 seconds after any change) before you record. Record fuel trims from the ZEUS at the same moment.</li>
+  </ol>
+  <div id="pts-sv"></div>
+</div></section>
+
+<section id="test-av" class="band"><div class="wrap">
+  <h2><span class="num">5</span>Aviator test</h2>
+  <ol class="steps">
+    <li>Turn off auto stop-start with its button so the engine doesn't shut down mid-test.</li>
+    <li>Plug-in hybrid (Grand Touring) only: the gas engine may not run in Park. Have your instructor get the engine running and confirm RPM on the ZEUS before you sample. No RPM means no valid reading.</li>
+    <li>Warm fully and confirm closed loop. The outlets sit in the rear bumper, so let them cool before handling the probe clip, and insert the probe as deep as it will go.</li>
+    <li>Sample one outlet for the first points, then move the probe to the other outlet for the last point.</li>
+  </ol>
+  <div id="pts-av"></div>
+</div></section>
+
+<section id="compare" class="band"><div class="wrap">
+  <h2><span class="num">6</span>Compare the two vehicles</h2>
+  <p class="lead">Bars fill in as you enter readings. Each gas has its own scale; the dashed line is the teaching guideline for a healthy warm engine with a working converter.</p>
+  <div class="seg" role="group" aria-label="Test point" id="seg"></div>
+  <div class="legend"><span><i style="background:var(--sv)"></i>2008 Silverado</span><span><i style="background:var(--av)"></i>2023 Aviator</span><span><i style="border:2px dashed var(--mut);background:none"></i>Guideline</span></div>
+  <div class="cmp">
+    <div id="bars"></div>
+    <div>
+      <h3>Lambda (air-fuel balance)</h3>
+      <p class="note" style="margin:4px 0 0">Calculated from your readings. 1.00 is a perfect stoichiometric mix; the green band is 0.98–1.02.</p>
+      <div class="lam" id="lam"></div>
+      <div class="obs"><h3>What the numbers say</h3><ul id="obs"></ul></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="questions" class="band"><div class="wrap">
+  <h2><span class="num">7</span>Analysis questions</h2>
+  <p class="lead">Answer in complete sentences and use your numbers as evidence.</p>
+  <div id="qs"></div>
+  <div class="actions"><button id="copy">Copy my lab report</button><span class="status" id="copy-st" aria-live="polite"></span></div>
+  <p class="note">Paste the copied report into your class assignment. It includes your readings, the calculated values and your answers.</p>
+</div></section>
+
+<section id="instructor" class="band" style="border:0"><div class="wrap">
+  <h2><span class="num">8</span>Instructor notes</h2>
+  <details open><summary>Teaching guideline values (warm engine, working converter, tailpipe)</summary>
+    <div class="scroll"><table><thead><tr><th>Reading</th><th>Guideline</th><th>What it points to when out of range</th></tr></thead><tbody id="gl"></tbody></table></div>
+    <p class="note">These are diagnostic rules of thumb, not legal emission limits. Newer vehicles often read near zero HC and CO at the tailpipe.</p>
+  </details>
+  <details><summary>How the calculated lambda works</summary>
+    <p>The page uses the Brettschneider equation, the same method most analyzers use, with gasoline values H:C = 1.7261, O:C = 0.0176, and HC converted from hexane ppm with a factor of 6. AFR is lambda times the stoichiometric ratio chosen below. Expect the calculated and displayed lambda to agree within about 0.01–0.02.</p>
+    <div style="max-width:300px"><label for="stoich">Stoichiometric AFR</label><select id="stoich"><option value="14.7">14.7:1 (straight gasoline)</option><option value="14.1">14.1:1 (E10 pump gas)</option></select></div>
+  </details>
+  <details><summary>Setup tips</summary>
+    <ul>
+      <li>Zero the analyzer outdoors or well away from running vehicles. Zeroing in contaminated bay air throws off every reading.</li>
+      <li>High O₂ with low CO₂ on either vehicle usually means sample dilution (probe too shallow, exhaust leak, or extraction hose pulling outside air), not a lean engine.</li>
+      <li>The cold-start point is optional but is the best demonstration of catalyst light-off. Schedule it first thing, before either vehicle has run.</li>
+      <li>The analyzer measures gases only. It does not measure particulate (soot), which is the main extra emission concern on direct-injection engines. That's question 9.</li>
+    </ul>
+  </details>
+  <div class="actions"><button class="ghost" id="demo">Preview with example readings</button><button class="ghost" id="clear">Clear all entries</button><span class="status" id="clear-st" aria-live="polite"></span></div>
+  <p class="note">Example readings are invented for previewing the layout only. Clear them before students start.</p>
+</div></section>
+
+<script>
+{
+const V={sv:{name:'Silverado',c:'var(--sv)'},av:{name:'Aviator',c:'var(--av)'}};
+const PTS=[
+  {k:'cold',name:'Cold start',tag:'optional',note:'Within the first 60 seconds of a cold start, before the converter lights off. Skip if the engine is already warm.'},
+  {k:'idle',name:'Hot idle',tag:'',note:'Fully warm, closed loop, accessories off, steady for 2 minutes.'},
+  {k:'fast',name:'2,500 rpm',tag:'',note:'Hold a steady 2,500 rpm in Park. Record after 30 seconds steady.'},
+  {k:'idle2',name:'Hot idle, other outlet',tag:'Aviator only',note:'Move the probe to the opposite tailpipe outlet and repeat the hot idle reading.',only:'av'}
+];
+const F=[['rpm','RPM',''],['hc','HC','ppm'],['co','CO','%'],['co2','CO₂','%'],['o2','O₂','%'],['nox','NOx','ppm'],['lam','λ on analyzer',''],['st1','STFT B1','%'],['lt1','LTFT B1','%'],['st2','STFT B2','%'],['lt2','LTFT B2','%']];
+const G={hc:{max:50,dir:-1,u:'ppm',lab:'HC',full:'Hydrocarbons',why:'Unburned fuel: misfire, very rich or lean mixture, low compression'},co:{max:0.5,dir:-1,u:'%',lab:'CO',full:'Carbon monoxide',why:'Rich mixture: leaking injector, high fuel pressure, bad sensor input'},co2:{min:13.5,dir:1,u:'%',lab:'CO₂',full:'Carbon dioxide',why:'Low = poor combustion efficiency or sample dilution / exhaust leak'},o2:{max:1.0,dir:-1,u:'%',lab:'O₂',full:'Oxygen',why:'Lean mixture, misfire, vacuum leak, or air leaking into the sample'},nox:{max:100,dir:-1,u:'ppm',lab:'NOx',full:'Oxides of nitrogen',why:'High combustion temperature: lean mixture, EGR/cam timing problem, carbon, overheating'}};
+const SAFETY=[['Exhaust extraction hose is on and running for every vehicle that is started.','Carbon monoxide is odorless. Never run an engine with the bay door closed and no extraction.'],['Parking brake set, wheels chocked, transmission in Park.',''],['Safety glasses on. Long hair tied back, no loose sleeves near belts and fans.',''],['Probe and hose routed away from the fan, belts and hot exhaust; probe clipped to the tailpipe.','The probe tip gets hot. Handle by the grip only.'],['Know where the fire extinguisher is. Instructor has approved this test.','']];
+const SETUP=[['Analyzer charged or on shop power; hose, probe and fittings inspected for cracks.',''],['Water trap drained and filters clean and dry.','A wet or plugged filter causes slow, low readings.'],['Analyzer powered on and allowed to finish its warm-up.',''],['Zeroed in clean, fresh air with the probe away from any exhaust.',''],['Leak check passed if the analyzer prompts for one.','Cap the probe tip when asked; a leak lets air in and raises O₂.'],['Fuel type set to gasoline.','']];
+const QS=[
+ 'At hot idle, which vehicle had lower HC and CO? Give two design reasons (think fuel delivery, converter age and design, and the emission standards each was built to).',
+ 'Add CO + CO₂ for each vehicle. What does that total tell you about combustion efficiency and about whether your sample was diluted?',
+ 'Compare O₂ and CO on each vehicle. When a converter is working well, how do O₂ and CO behave at the tailpipe, and why?',
+ 'How did NOx change from hot idle to 2,500 rpm on each engine? Explain what makes NOx form, and use ShopKey Pro to list how each engine controls it.',
+ 'Compare your calculated lambda to the lambda shown on the analyzer. How close were they? What could cause a difference?',
+ 'Compare the fuel trims from the ZEUS with the tailpipe readings. Do they tell the same story? Explain.',
+ 'Aviator: did the two outlets read the same? If not, what could cause one side to differ?',
+ 'Cold start (if done): how long did HC and CO take to drop? Define catalyst light-off and explain why newer vehicles reach it sooner.',
+ 'Direct injection helps power and fuel economy. What emission does it make harder to control that this analyzer cannot measure?',
+ 'A customer\'s Silverado fails an emissions test with high HC and normal CO. List three possible causes and the test you would use to confirm each.'
+];
+const DEMO={'sv-cold':{rpm:1150,hc:410,co:2.1,co2:12.4,o2:1.4,nox:40,lam:0.96},'sv-idle':{rpm:600,hc:38,co:0.22,co2:14.6,o2:0.35,nox:22,lam:1.00,st1:2,lt1:5,st2:1,lt2:6},'sv-fast':{rpm:2500,hc:24,co:0.31,co2:14.9,o2:0.18,nox:68,lam:0.99,st1:-1,lt1:4,st2:0,lt2:5},'av-cold':{rpm:1300,hc:160,co:0.9,co2:13.6,o2:0.8,nox:25,lam:0.99},'av-idle':{rpm:640,hc:4,co:0.02,co2:15.1,o2:0.05,nox:3,lam:1.00,st1:0,lt1:-1,st2:1,lt2:-2},'av-fast':{rpm:2500,hc:6,co:0.04,co2:15.2,o2:0.03,nox:9,lam:1.00,st1:1,lt1:-1,st2:0,lt2:-1},'av-idle2':{rpm:640,hc:5,co:0.03,co2:15.0,o2:0.07,nox:4,lam:1.00,st1:0,lt1:-1,st2:1,lt2:-2}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='gaslab-hhga5c-v1';
+let sel='idle';
+
+$('safety-list').innerHTML=SAFETY.map((s,i)=>`<li><label><input type="checkbox" id="saf-${i}"><span>${s[0]}${s[1]?`<small>${s[1]}</small>`:''}</span></label></li>`).join('');
+$('setup-list').innerHTML=SETUP.map((s,i)=>`<li><label><input type="checkbox" id="set-${i}"><span>${s[0]}${s[1]?`<small>${s[1]}</small>`:''}</span></label></li>`).join('');
+for(const v of ['sv','av']){
+  $('pts-'+v).innerHTML=PTS.filter(p=>!p.only||p.only===v).map(p=>`<div class="pt" style="--c:${V[v].c}"><h3>${p.name}${p.tag?`<span>${p.tag}</span>`:''}</h3><p>${p.note}</p><div class="grid">${F.map(f=>`<div><label for="${v}-${p.k}-${f[0]}">${f[1]}${f[2]?` <span>(${f[2]})</span>`:''}</label><input id="${v}-${p.k}-${f[0]}" inputmode="decimal"></div>`).join('')}</div><div class="calc" id="calc-${v}-${p.k}"></div></div>`).join('');
+}
+$('qs').innerHTML=QS.map((q,i)=>`<div class="q"><label for="q-${i}">${i+1}. ${esc(q)}</label><textarea id="q-${i}"></textarea></div>`).join('');
+$('seg').innerHTML=[['cold','Cold start'],['idle','Hot idle'],['fast','2,500 rpm']].map(([k,n])=>`<button type="button" data-k="${k}" aria-pressed="${k===sel}">${n}</button>`).join('');
+$('gl').innerHTML=Object.values(G).map(g=>`<tr><td>${g.lab} <span class="note">${g.full}</span></td><td class="n">${g.dir<0?'≤ '+g.max:'≥ '+g.min} ${g.u}</td><td>${g.why}</td></tr>`).join('')+`<tr><td>CO + CO₂</td><td class="n">≥ 14.5 %</td><td>Below this, suspect a mechanical problem or a diluted sample before anything else</td></tr><tr><td>Lambda</td><td class="n">0.98–1.02</td><td>Below 1 is rich, above 1 is lean (calculated from all four gases, so it sees through the converter)</td></tr>`;
+
+const num=id=>{const e=$(id);if(!e)return null;const t=e.value.trim();if(t==='')return null;const n=parseFloat(t);return isFinite(n)?n:null};
+const read=(v,p)=>{const o={};for(const f of F)o[f[0]]=num(`${v}-${p}-${f[0]}`);return o};
+function lambda(r){
+  const {hc,co,co2,o2}=r;if([hc,co,co2,o2].some(x=>x==null)||co2<=0)return null;
+  const nox=r.nox||0,Hcv=1.7261,Ocv=0.0176,K=6,hcp=hc/1e4,no=nox/1e4;
+  const n=co2+co/2+o2+no/2+((Hcv/4)*(3.5/(3.5+co/co2))-Ocv/2)*(co2+co);
+  const d=(1+Hcv/4-Ocv/2)*(co2+co+K*hcp);
+  const l=n/d;return isFinite(l)&&l>0.5&&l<3?l:null;
+}
+const fmt=(x,d=2)=>x==null?'—':x.toFixed(d);
+function flags(r){const out=[];for(const k in G){const g=G[k],x=r[k];if(x==null)continue;const bad=g.dir<0?x>g.max:x<g.min;if(bad)out.push(g.lab)}return out}
+function calcAll(){
+  const st=parseFloat($('stoich').value)||14.7;
+  for(const v of ['sv','av'])for(const p of PTS){
+    if(p.only&&p.only!==v)continue;
+    const r=read(v,p.k),el=$(`calc-${v}-${p.k}`),l=lambda(r);
+    const sum=r.co!=null&&r.co2!=null?r.co+r.co2:null;
+    if(l==null&&sum==null){el.innerHTML='<span class="chip empty">Enter HC, CO, CO₂ and O₂ to see calculated values</span>';continue}
+    const fl=p.k==='cold'?[]:flags(r);
+    let h=`<span class="chip">Calculated λ <b>${fmt(l,3)}</b></span><span class="chip">AFR <b>${l?(l*st).toFixed(1)+':1':'—'}</b></span><span class="chip ${sum!=null&&sum<14.5&&p.k!=='cold'?'warn':''}">CO + CO₂ <b>${fmt(sum,2)} %</b></span>`;
+    if(l!=null&&r.lam!=null)h+=`<span class="chip ${Math.abs(l-r.lam)>0.03?'warn':''}">Δλ vs analyzer <b>${(l-r.lam>=0?'+':'')+(l-r.lam).toFixed(3)}</b></span>`;
+    if(p.k!=='cold')h+=fl.length?`<span class="chip warn">Outside guideline: ${fl.join(', ')}</span>`:`<span class="chip ok">Within guidelines</span>`;
+    el.innerHTML=h;
+  }
+}
+function drawCompare(){
+  const s=read('sv',sel),a=read('av',sel);
+  $('bars').innerHTML=Object.entries(G).map(([k,g])=>{
+    const ref=g.max??g.min,hi=Math.max(ref*1.6,s[k]||0,a[k]||0)*1.08;
+    const w=x=>x==null?0:Math.max(0.6,x/hi*100);
+    const fv=x=>x==null?'—':(g.u==='ppm'?Math.round(x):x.toFixed(2))+' '+g.u;
+    return `<div class="gas"><div class="nm">${g.lab}<small>${g.full}</small></div><div class="bar s"><i style="width:${w(s[k])}%"></i><u style="left:${ref/hi*100}%"></u></div><div class="val" style="color:var(--sv)">${fv(s[k])}</div><div class="bar a"><i style="width:${w(a[k])}%"></i><u style="left:${ref/hi*100}%"></u></div><div class="val" style="color:var(--av)">${fv(a[k])}</div></div>`;
+  }).join('');
+  const ls=lambda(s),la=lambda(a),lo=0.90,hi=1.10,pos=x=>Math.min(100,Math.max(0,(x-lo)/(hi-lo)*100));
+  $('lam').innerHTML=`<div class="track"></div><div class="good" style="left:${pos(0.98)}%;width:${pos(1.02)-pos(0.98)}%"></div>${[0.90,0.95,1.00,1.05,1.10].map(t=>`<span class="tick" style="left:${pos(t)}%">${t.toFixed(2)}</span>`).join('')}<span class="tick" style="left:4%;top:100px">rich</span><span class="tick" style="left:96%;top:100px">lean</span>${ls!=null?`<div class="mk s" style="left:${pos(ls)}%">${ls.toFixed(3)}</div>`:''}${la!=null?`<div class="mk a" style="left:${pos(la)}%">${la.toFixed(3)}</div>`:''}`;
+  const o=[];
+  for(const [k,g] of Object.entries(G)){
+    if(s[k]==null||a[k]==null)continue;
+    const d=s[k]-a[k],f=g.u==='ppm'?x=>Math.round(x)+' ppm':x=>x.toFixed(2)+'%';
+    if(Math.abs(d)<(g.u==='ppm'?2:0.02)){o.push(`${g.lab}: about the same on both (${f(s[k])}).`);continue}
+    const rt=Math.min(s[k],a[k])>0?Math.max(s[k],a[k])/Math.min(s[k],a[k]):0,ratio=rt>=1.5?` (${rt.toFixed(1)}×)`:'';
+    o.push(`${g.lab}: ${d>0?'Silverado':'Aviator'} higher, ${f(Math.max(s[k],a[k]))} vs ${f(Math.min(s[k],a[k]))}${ratio}.`);
+  }
+  if(sel!=='cold')for(const [v,r] of [['Silverado',s],['Aviator',a]]){const fl=flags(r);if(fl.length)o.push(`${v} is outside the guideline for ${fl.join(', ')}. Is that a fault, or something about this engine's design?`)}
+  if(ls!=null&&la!=null)o.push(`Lambda: Silverado ${ls.toFixed(3)}, Aviator ${la.toFixed(3)}. ${Math.abs(ls-la)<0.01?'Both are holding the same mixture.':(ls<la?'The Silverado is running richer.':'The Aviator is running richer.')}`);
+  $('obs').innerHTML=o.length?o.map(x=>`<li>${esc(x)}</li>`).join(''):'<li class="empty">Enter readings for both vehicles at this test point.</li>';
+}
+const SECS=[['Safety','#safety',()=>SAFETY.map((_,i)=>$('saf-'+i))],['Setup','#setup',()=>SETUP.map((_,i)=>$('set-'+i))],['Vehicles','#vehicles',()=>['sv-vin','sv-miles','sv-ect','av-vin','av-ver','av-miles','av-ect'].map($)],['Silverado','#test-sv',()=>['idle','fast'].flatMap(p=>['hc','co','co2','o2','nox'].map(f=>$(`sv-${p}-${f}`)))],['Aviator','#test-av',()=>['idle','fast','idle2'].flatMap(p=>['hc','co','co2','o2','nox'].map(f=>$(`av-${p}-${f}`)))],['Questions','#questions',()=>QS.map((_,i)=>$('q-'+i))]];
+$('prog').innerHTML=SECS.map((s,i)=>`<a href="${s[1]}"><i><b id="pg-${i}"></b></i>${s[0]}</a>`).join('');
+function prog(){SECS.forEach((s,i)=>{const els=s[2]().filter(Boolean),done=els.filter(e=>e.type==='checkbox'?e.checked:e.value.trim()!=='').length;$('pg-'+i).style.width=(els.length?done/els.length*100:0)+'%'})}
+const fields=()=>[...document.querySelectorAll('input,select,textarea')].filter(e=>e.id&&e.id!=='stoich'||e.id==='stoich');
+function state(){const o={};for(const e of fields())o[e.id]=e.type==='checkbox'?e.checked:e.value;return o}
+function load(o){if(!o)return;for(const e of fields())if(e.id in o){if(e.type==='checkbox')e.checked=!!o[e.id];else e.value=o[e.id]}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state()))}catch(e){}}
+function refresh(){calcAll();drawCompare();prog()}
+document.addEventListener('input',()=>{refresh();save()});
+document.addEventListener('change',()=>{refresh();save()});
+$('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sel=b.dataset.k;for(const x of $('seg').children)x.setAttribute('aria-pressed',x===b);drawCompare()});
+$('demo').addEventListener('click',()=>{for(const [vp,r] of Object.entries(DEMO))for(const [f,x] of Object.entries(r)){const e=$(`${vp}-${f}`);if(e)e.value=x}refresh();save();$('clear-st').textContent='Example readings loaded.'});
+let armed=false;
+$('clear').addEventListener('click',()=>{if(!armed){armed=true;$('clear').textContent='Tap again to erase everything';setTimeout(()=>{armed=false;$('clear').textContent='Clear all entries'},4000);return}armed=false;$('clear').textContent='Clear all entries';for(const e of fields()){if(e.id==='stoich')continue;if(e.type==='checkbox')e.checked=false;else e.value=''}refresh();save();$('clear-st').textContent='All entries cleared.'});
+function report(){
+  const L=[],v=id=>($(id)?.value||'').trim()||'—',st=parseFloat($('stoich').value)||14.7;
+  L.push('5-GAS EMISSIONS LAB: 2008 Silverado 4.3L vs 2023 Aviator','Student: '+v('st-name')+'   Partner: '+v('st-partner')+'   Date: '+v('st-date'),'Safety items checked: '+SAFETY.filter((_,i)=>$('saf-'+i).checked).length+'/'+SAFETY.length+'   Setup items checked: '+SETUP.filter((_,i)=>$('set-'+i).checked).length+'/'+SETUP.length,'Fresh-air zero: O2 '+v('amb-o2')+'%  HC '+v('amb-hc')+' ppm  CO '+v('amb-co')+'%','');
+  L.push('Silverado VIN '+v('sv-vin')+', '+v('sv-miles')+' mi, ECT '+v('sv-ect')+'°F, DTCs '+v('sv-dtc')+', cat monitor '+v('sv-cat')+', '+v('sv-loop'));
+  L.push('Aviator VIN '+v('av-vin')+', '+v('av-ver')+', '+v('av-miles')+' mi, ECT '+v('av-ect')+'°F, DTCs '+v('av-dtc')+', cat monitor '+v('av-cat'),'');
+  for(const k of ['sv','av']){L.push(V[k].name.toUpperCase()+' READINGS');for(const p of PTS){if(p.only&&p.only!==k)continue;const r=read(k,p.k);if(Object.values(r).every(x=>x==null))continue;const l=lambda(r);L.push(`  ${p.name}: RPM ${r.rpm??'—'} | HC ${r.hc??'—'} ppm | CO ${r.co??'—'}% | CO2 ${r.co2??'—'}% | O2 ${r.o2??'—'}% | NOx ${r.nox??'—'} ppm | λ analyzer ${r.lam??'—'} | λ calc ${fmt(l,3)} | AFR ${l?(l*st).toFixed(1):'—'} | trims B1 ${r.st1??'—'}/${r.lt1??'—'} B2 ${r.st2??'—'}/${r.lt2??'—'}`)}L.push('')}
+  L.push('ANSWERS');QS.forEach((q,i)=>{L.push(`${i+1}. ${q}`,'   '+v('q-'+i),'')});
+  return L.join('\n');
+}
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(report());$('copy-st').textContent='Copied. Paste it into your assignment.'}catch(e){$('copy-st').textContent='Copy was blocked by this browser. Select your answers and copy them by hand.'}});
+let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+load(window.claude?.hot?.data||saved);
+window.claude?.hot?.snapshot?.(()=>state());
+refresh();
+}
+</script>
+</body>
+</html>
